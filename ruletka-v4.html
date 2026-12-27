@@ -483,7 +483,8 @@
 
   function spin() {
     if (mode === 'spinning') return;
-
+ document.querySelectorAll('.card.winner').forEach(el => el.classList.remove('winner'));
+    resultText.classList.remove('winner-text');
     if (pauseTimeout) {
       clearTimeout(pauseTimeout);
       pauseTimeout = null;
@@ -540,19 +541,28 @@
         spinCountEl.textContent = spinCount;
 
         const winnerIndex = highlightCenterCard();
+        const winnerCard = track.children[winnerIndex];
+        if (winnerCard) {
+          winnerCard.classList.add('winner');
+        }
+
         const winnerTask = cardsData[winnerIndex] || TASKS[0];
         lastWinnerTask = winnerTask;
         localStorage.setItem('dortmundov_last_task', winnerTask);
 
         resultText.textContent = winnerTask;
+        resultText.classList.add('winner-text');
         playWinSound();
 
         pauseTimeout = setTimeout(() => {
           if (mode === 'paused') {
+            if (winnerCard) winnerCard.classList.remove('winner');
+            resultText.classList.remove('winner-text');
             lastFrameTime = performance.now();
             mode = 'idle';
           }
         }, 3000);
+
       }
     }
 
